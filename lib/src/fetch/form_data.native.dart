@@ -201,8 +201,11 @@ class FormData with Iterable<MapEntry<String, Multipart>> {
     return mediaType.parameters['boundary'];
   }
 
+  // RFC 5322 section 2.2.3 removes only the CRLF before folding whitespace.
+  static final _headerFold = RegExp(r'\r\n(?=[ \t])');
+
   static Map<String, String> _parsePartHeaders(Uint8List bytes) {
-    final text = _decodeHeaderBytes(bytes);
+    final text = _decodeHeaderBytes(bytes).replaceAll(_headerFold, '');
     final headers = <String, String>{};
     if (text.isEmpty) return headers;
 

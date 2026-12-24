@@ -1,3 +1,9 @@
+## 0.6.2
+
+- Fixed multipart header unfolding in the native `FormData` parser. A filename
+  on a continuation line is now preserved, including when the line break spans
+  stream chunks. The file bytes are unchanged ([#57](https://github.com/medz/ht/issues/57)).
+
 ## 0.6.1
 
 - Added `Response.switchingProtocols()` for server adapters that handle HTTP
