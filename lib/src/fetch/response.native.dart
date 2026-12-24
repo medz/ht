@@ -72,6 +72,22 @@ class Response {
     );
   }
 
+  /// Creates a bodyless 101 response for a server-managed protocol upgrade.
+  ///
+  /// The server is responsible for the handshake and the upgraded connection.
+  factory Response.switchingProtocols({HeadersInit? headers}) {
+    return Response._internal(
+      body: null,
+      headers: _headersFromInit(headers),
+      ok: false,
+      redirected: false,
+      status: HttpStatus.switchingProtocols,
+      statusText: HttpStatus.reasonPhrase(HttpStatus.switchingProtocols),
+      type: ResponseType.default_,
+      url: '',
+    );
+  }
+
   factory Response.json(Object? data, [ResponseInit? init]) {
     final headers = _headersFromInit(init?.headers);
     if (!headers.has('content-type')) {

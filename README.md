@@ -57,6 +57,13 @@ Future<void> main() async {
 }
 ```
 
+## Server upgrades
+
+Use `Response.switchingProtocols(headers: {'upgrade': 'websocket'})` to
+represent a bodyless HTTP 101 response in a server adapter. The adapter must
+perform the handshake and take ownership of the connection. The regular
+`Response` constructor continues to accept only status codes from 200 to 599.
+
 ## Body Semantics
 
 `Request` and `Response` use a single-consume body model:

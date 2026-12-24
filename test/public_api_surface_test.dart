@@ -17,6 +17,25 @@ final class _RequestBody extends Body {
 }
 
 void main() {
+  test('only the protocol switch factory creates a bodyless 101', () {
+    expect(
+      () => Response(null, const ResponseInit(status: 101)),
+      throwsRangeError,
+    );
+
+    final response = Response.switchingProtocols(
+      headers: {'upgrade': 'websocket'},
+    );
+    expect(response.status, HttpStatus.switchingProtocols);
+    expect(response.statusText, 'Switching Protocols');
+    expect(response.ok, isFalse);
+    expect(response.body, isNull);
+
+    final clone = response.clone();
+    expect(clone.status, 101);
+    expect(clone.headers.get('upgrade'), 'websocket');
+  });
+
   test('public API symbols are importable and usable', () async {
     const method = 'POST';
     const protocolMethod = HttpMethod.post;

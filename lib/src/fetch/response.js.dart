@@ -11,6 +11,7 @@ import '../_internal/web_stream_bridge.dart';
 import 'blob.dart';
 import 'body.dart';
 import 'form_data.native.dart';
+import 'headers.dart' show HeadersInit;
 import 'headers.js.dart' as js_headers;
 import 'response.native.dart' as native;
 
@@ -75,6 +76,15 @@ class Response implements native.Response {
   }
 
   factory Response.error() => Response._(WebResponseHost(web.Response.error()));
+
+  /// Creates a bodyless 101 response for a server-managed protocol upgrade.
+  ///
+  /// The server is responsible for the handshake and the upgraded connection.
+  factory Response.switchingProtocols({HeadersInit? headers}) {
+    return Response._(
+      NativeResponseHost(native.Response.switchingProtocols(headers: headers)),
+    );
+  }
 
   factory Response.json(Object? data, [native.ResponseInit? init]) {
     return Response(native.Response.json(data, init));

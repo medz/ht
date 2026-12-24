@@ -5,6 +5,7 @@ import '../core/http_status.dart';
 import 'blob.dart';
 import 'body.dart';
 import 'form_data.native.dart';
+import 'headers.dart' show HeadersInit;
 import 'headers.io.dart' as io_headers;
 import 'response.native.dart' as native;
 
@@ -60,6 +61,15 @@ class Response implements native.Response {
   }
 
   factory Response.error() => Response(native.Response.error());
+
+  /// Creates a bodyless 101 response for a server-managed protocol upgrade.
+  ///
+  /// The server is responsible for the handshake and the upgraded connection.
+  factory Response.switchingProtocols({HeadersInit? headers}) {
+    return Response._(
+      NativeResponseHost(native.Response.switchingProtocols(headers: headers)),
+    );
+  }
 
   factory Response.json(Object? data, [native.ResponseInit? init]) {
     return Response(native.Response.json(data, init));
