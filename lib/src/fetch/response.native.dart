@@ -28,6 +28,12 @@ class ResponseInit {
   final HeadersInit? headers;
 }
 
+// These statuses can only come from an existing response. A status supplied
+// by the caller must still pass through the regular constructor.
+bool inheritsSpecialStatus(int status, ResponseInit? init) =>
+    init?.status == null &&
+    (status == 0 || status == HttpStatus.switchingProtocols);
+
 class Response {
   factory Response([BodyInit? body, ResponseInit? init]) {
     final status = _validateStatus(init?.status ?? HttpStatus.ok);

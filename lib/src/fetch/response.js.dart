@@ -358,7 +358,7 @@ class Response implements native.Response {
     );
     final effectiveStatusText =
         init?.statusText ?? statusText ?? response.statusText;
-    if (init?.status == null && sourceStatus == 0) {
+    if (native.inheritsSpecialStatus(sourceStatus, init)) {
       return Response._(
         WebResponseHost(response.clone()),
         headers: effectiveHeaders,
@@ -403,7 +403,7 @@ class Response implements native.Response {
     Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       final clone = response.clone();
       return Response._(
         clone._host,
@@ -430,7 +430,7 @@ class Response implements native.Response {
     native.Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       return Response._(
         NativeResponseHost(response.clone()),
         headers: js_headers.Headers(init?.headers ?? response.headers),

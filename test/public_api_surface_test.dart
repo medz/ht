@@ -34,6 +34,15 @@ void main() {
     final clone = response.clone();
     expect(clone.status, 101);
     expect(clone.headers.get('upgrade'), 'websocket');
+
+    final copy = Response(response, const ResponseInit(headers: {'x-id': '1'}));
+    expect(copy.status, 101);
+    expect(copy.headers.get('x-id'), '1');
+    expect(copy.headers.has('upgrade'), isFalse);
+    expect(
+      () => Response(response, const ResponseInit(status: 101)),
+      throwsRangeError,
+    );
   });
 
   test('public API symbols are importable and usable', () async {

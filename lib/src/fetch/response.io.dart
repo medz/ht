@@ -282,7 +282,7 @@ class Response implements native.Response {
     Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       final clone = response.clone();
       return Response._(
         clone._host,
@@ -307,7 +307,7 @@ class Response implements native.Response {
     native.Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       return Response._(
         NativeResponseHost(response.clone()),
         headers: io_headers.Headers(init?.headers ?? response.headers),
