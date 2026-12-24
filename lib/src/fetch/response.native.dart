@@ -28,6 +28,12 @@ class ResponseInit {
   final HeadersInit? headers;
 }
 
+// These statuses can only come from an existing response. A status supplied
+// by the caller must still pass through the regular constructor.
+bool inheritsSpecialStatus(int status, ResponseInit? init) =>
+    init?.status == null &&
+    (status == 0 || status == HttpStatus.switchingProtocols);
+
 class Response {
   factory Response([BodyInit? body, ResponseInit? init]) {
     final status = _validateStatus(init?.status ?? HttpStatus.ok);
@@ -68,6 +74,22 @@ class Response {
       status: 0,
       statusText: '',
       type: ResponseType.error,
+      url: '',
+    );
+  }
+
+  /// Creates a bodyless 101 response for a server-managed protocol upgrade.
+  ///
+  /// The server is responsible for the handshake and the upgraded connection.
+  factory Response.switchingProtocols({HeadersInit? headers}) {
+    return Response._internal(
+      body: null,
+      headers: _headersFromInit(headers),
+      ok: false,
+      redirected: false,
+      status: HttpStatus.switchingProtocols,
+      statusText: HttpStatus.reasonPhrase(HttpStatus.switchingProtocols),
+      type: ResponseType.default_,
       url: '',
     );
   }

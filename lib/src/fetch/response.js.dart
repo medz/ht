@@ -11,6 +11,7 @@ import '../_internal/web_stream_bridge.dart';
 import 'blob.dart';
 import 'body.dart';
 import 'form_data.native.dart';
+import 'headers.dart' show HeadersInit;
 import 'headers.js.dart' as js_headers;
 import 'response.native.dart' as native;
 
@@ -75,6 +76,15 @@ class Response implements native.Response {
   }
 
   factory Response.error() => Response._(WebResponseHost(web.Response.error()));
+
+  /// Creates a bodyless 101 response for a server-managed protocol upgrade.
+  ///
+  /// The server is responsible for the handshake and the upgraded connection.
+  factory Response.switchingProtocols({HeadersInit? headers}) {
+    return Response._(
+      NativeResponseHost(native.Response.switchingProtocols(headers: headers)),
+    );
+  }
 
   factory Response.json(Object? data, [native.ResponseInit? init]) {
     return Response(native.Response.json(data, init));
@@ -348,7 +358,7 @@ class Response implements native.Response {
     );
     final effectiveStatusText =
         init?.statusText ?? statusText ?? response.statusText;
-    if (init?.status == null && sourceStatus == 0) {
+    if (native.inheritsSpecialStatus(sourceStatus, init)) {
       return Response._(
         WebResponseHost(response.clone()),
         headers: effectiveHeaders,
@@ -393,7 +403,7 @@ class Response implements native.Response {
     Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       final clone = response.clone();
       return Response._(
         clone._host,
@@ -420,7 +430,7 @@ class Response implements native.Response {
     native.Response response,
     native.ResponseInit? init,
   ) {
-    if (init?.status == null && response.status == 0) {
+    if (native.inheritsSpecialStatus(response.status, init)) {
       return Response._(
         NativeResponseHost(response.clone()),
         headers: js_headers.Headers(init?.headers ?? response.headers),

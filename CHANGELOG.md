@@ -1,3 +1,9 @@
+## 0.6.1
+
+- Added `Response.switchingProtocols()` for server adapters that handle HTTP
+  upgrades. It creates a bodyless 101 response with optional headers and keeps
+  the standard Fetch constructor's status checks intact.
+
 ## 0.6.0
 
 - BREAKING: `Body` now extends the platform `Blob` implementation and implements
