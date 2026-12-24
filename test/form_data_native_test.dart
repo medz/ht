@@ -251,7 +251,7 @@ void main() {
       );
     });
 
-    test('parses multipart bodies across stream chunk boundaries', () async {
+    test('unfolds multipart headers across stream chunks', () async {
       const boundary = 'stream-boundary';
       final formData = await FormData.parse(
         _bodyChunks([
@@ -261,11 +261,12 @@ void main() {
           'position: form-data; name="field"\r\n\r\nhe',
           'llo\r',
           '\n--stream-bou',
-          'ndary\r\nContent-Disposition: form-data; '
-              'name="file"; filename="a.txt"\r\n'
+          'ndary\r\nContent-Disposition: form-data;\r',
+          '\n name="file";\r\n',
+          '\tfilename="a.txt"\r\n'
               'Content-Type: text/plain\r\n'
               '\r\npay',
-          'load\r\n--stream-bound',
+          'load\r\n data\r\n\tend\r\n--stream-bound',
           'ary--',
           '\r\n',
         ]),
@@ -277,7 +278,7 @@ void main() {
       final file = formData.get('file')! as BlobMultipart;
       expect(file.filename, 'a.txt');
       expect(file.type, 'text/plain');
-      expect(await file.text(), 'payload');
+      expect(await file.text(), 'payload\r\n data\r\n\tend');
     });
 
     test('parses closing boundaries split after trailing CR', () async {
